@@ -8,7 +8,7 @@ DIZUN は、日本語ファイル名の文字化けと OS 間のファイル交�
 
 | 圧縮・解凍 | 設定 |
 | :---: | :---: |
-| <img src="Assets/readme-archive-ja.png" width="440" alt="DIZUN の日本語版圧縮・解凍画面"> | <img src="Assets/readme-settings-ja.png" width="344" alt="DIZUN の日本語版画像最適化設定"> |
+| <img src="Assets/readme-archive-ja-transparent.png" width="440" alt="DIZUN の日本語版圧縮・解凍画面"> | <img src="Assets/readme-settings-ja-transparent.png" width="344" alt="DIZUN の日本語版画像最適化設定"> |
 
 > 「固める。開く。迷わない。」はタグライン候補であり、正式決定ではありません。
 
@@ -48,7 +48,7 @@ ZIP 以外の形式は、SHA 固定・依存完全固定でビルドした libar
 
 ### 画像最適化
 
-<img src="Assets/readme-images-ja.png" width="560" alt="DIZUN の画像最適化タブ。長辺上限、目標サイズ、元画像の設定">
+<img src="Assets/readme-images-ja-transparent.png" width="560" alt="DIZUN の画像最適化タブ。長辺上限、目標サイズ、元画像の設定">
 
 - PNG: テキスト/EXIF系チャンク削除、IDAT再圧縮（スキャンラインはバイト完全一致）
 - JPEG: EXIF/XMP/IPTC/COM削除、スキャンデータは逐語コピー（画素ビット完全一致）。orientation は事前に画素へ焼き込み

@@ -8,7 +8,7 @@ DIZUN is designed for reliable handling of Japanese filenames and file exchange 
 
 | Archive | Settings |
 | :---: | :---: |
-| <img src="Assets/readme-archive-en.png" width="440" alt="DIZUN archive window in English"> | <img src="Assets/readme-settings-en.png" width="344" alt="DIZUN image optimization settings in English"> |
+| <img src="Assets/readme-archive-en-transparent.png" width="440" alt="DIZUN archive window in English"> | <img src="Assets/readme-settings-en-transparent.png" width="344" alt="DIZUN image optimization settings in English"> |
 
 The name comes from turning the lowercase word `unzip` upside down to read `dizun`, reflecting the app's two complementary operations.
 
@@ -31,7 +31,7 @@ The name comes from turning the lowercase word `unzip` upside down to read `dizu
 
 ## Image optimization and macOS integration
 
-<img src="Assets/readme-images-en.png" width="560" alt="DIZUN Images tab with long-edge limit, target size, and Trash options">
+<img src="Assets/readme-images-en-transparent.png" width="560" alt="DIZUN Images tab with long-edge limit, target size, and Trash options">
 
 - PNG optimization strips metadata and recompresses image data while preserving scanlines. JPEG optimization strips metadata and copies scan data when no orientation correction or resizing is required.
 - Optional settings cap the long edge or target a JPEG file size. DIZUN verifies the generated file and replaces the original only when the result is smaller. Originals can be kept in the Trash.
