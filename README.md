@@ -1,6 +1,6 @@
 # DIZUN
 
-[日本語](README.ja.md)
+[Japanese](README.ja.md)
 
 **A native macOS app for creating and extracting archives and optimizing images. In development and unreleased.**
 
