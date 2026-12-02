@@ -6,6 +6,10 @@
 
 DIZUN is designed for reliable handling of Japanese filenames and file exchange between macOS and Windows. All processing happens locally, with no telemetry, ads, analytics, update checks, or external API calls.
 
+| Archive | Settings |
+| :---: | :---: |
+| <img src="Assets/readme-archive-en.png" width="440" alt="DIZUN archive window in English"> | <img src="Assets/readme-settings-en.png" width="344" alt="DIZUN image optimization settings in English"> |
+
 The name comes from turning the lowercase word `unzip` upside down to read `dizun`, reflecting the app's two complementary operations.
 
 ## Archive support

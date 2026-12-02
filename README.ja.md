@@ -6,6 +6,10 @@
 
 DIZUN は、日本語ファイル名の文字化けと OS 間のファイル交換を静かに、確実に扱うための macOS ネイティブアプリです。テレメトリも広告もネットワーク通信もありません。
 
+| 圧縮・解凍 | 設定 |
+| :---: | :---: |
+| <img src="Assets/readme-archive-ja.png" width="440" alt="DIZUN の日本語版圧縮・解凍画面"> | <img src="Assets/readme-settings-ja.png" width="344" alt="DIZUN の日本語版画像最適化設定"> |
+
 > 「固める。開く。迷わない。」はタグライン候補であり、正式決定ではありません。
 
 ## 名前の仕掛け
