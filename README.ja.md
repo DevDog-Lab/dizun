@@ -48,6 +48,8 @@ ZIP 以外の形式は、SHA 固定・依存完全固定でビルドした libar
 
 ### 画像最適化
 
+<img src="Assets/readme-images-ja.png" width="560" alt="DIZUN の画像最適化タブ。長辺上限、目標サイズ、元画像の設定">
+
 - PNG: テキスト/EXIF系チャンク削除、IDAT再圧縮（スキャンラインはバイト完全一致）
 - JPEG: EXIF/XMP/IPTC/COM削除、スキャンデータは逐語コピー（画素ビット完全一致）。orientation は事前に画素へ焼き込み
 - 長辺上限リサイズ、JPEG目標サイズ（KB以下）探索、元画像のゴミ箱退避（設定可）
