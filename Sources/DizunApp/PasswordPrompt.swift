@@ -48,6 +48,7 @@ enum PasswordPrompt {
             guard first.stringValue == second.stringValue else {
                 let mismatch = NSAlert()
                 mismatch.messageText = L10n.passwordMismatch
+                mismatch.addButton(withTitle: "OK")
                 mismatch.runModal()
                 continue
             }

@@ -17,10 +17,23 @@ final class WorkPanel {
 
     private init() {}
 
-    func begin(title: String, label: String, onCancel: @escaping () -> Void) {
+    private var localizedTitle: (() -> String)?
+
+    func refreshLanguage() {
+        guard let localizedTitle else { return }
+        titleLabel.stringValue = localizedTitle()
+        cancelButton?.title = L10n.cancel
+        if cancelButton?.isEnabled == false {
+            itemLabel.stringValue = L10n.cancelling
+        }
+        noticeLabel.stringValue = ""
+    }
+
+    func begin(title: @escaping () -> String, label: String, onCancel: @escaping () -> Void) {
         if window == nil { buildWindow() }
         guard let window else { return }
-        titleLabel.stringValue = title
+        localizedTitle = title
+        titleLabel.stringValue = title()
         itemLabel.stringValue = label
         noticeLabel.stringValue = ""
         indicator.startAnimation(nil)
@@ -46,18 +59,21 @@ final class WorkPanel {
         indicator.stopAnimation(nil)
         window?.orderOut(nil)
         cancelHandler = nil
+        localizedTitle = nil
     }
 
     /// Brief message without a running job (e.g. double drop while busy).
     func flashBusy() {
         let alert = NSAlert()
         alert.messageText = L10n.busyMessage
+        alert.addButton(withTitle: "OK")
         alert.runModal()
     }
 
     func flash(message: String) {
         let alert = NSAlert()
         alert.messageText = message
+        alert.addButton(withTitle: "OK")
         alert.runModal()
     }
 
@@ -68,6 +84,7 @@ final class WorkPanel {
         alert.messageText = L10n.problemTitle
         alert.informativeText = message
         NSApp.activate(ignoringOtherApps: true)
+        alert.addButton(withTitle: "OK")
         alert.runModal()
     }
 

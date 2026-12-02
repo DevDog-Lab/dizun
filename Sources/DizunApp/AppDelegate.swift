@@ -14,6 +14,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var launched = false
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        L10n.refresh()
         NSApp.servicesProvider = self
         NSApp.mainMenu = buildMainMenu()
         coordinator.requestPassword = { title, confirm in
@@ -30,13 +31,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             // with the droplet open the app stays.
             self?.showPreview(of: url, autoQuit: self?.droplet == nil)
         }
-        L10n.refresh()
         NotificationCenter.default.addObserver(
             forName: .init("dizunLanguageChanged"), object: nil, queue: .main
         ) { [weak self] _ in
             MainActor.assumeIsolated {
                 NSApp.mainMenu = self?.buildMainMenu()
                 self?.droplet?.show()
+                self?.previews.forEach { $0.rebuildForLanguage() }
+                AboutWindowController.shared.rebuildForLanguage()
+                WorkPanel.shared.refreshLanguage()
                 SettingsWindowController.shared.rebuildForLanguage()
             }
         }

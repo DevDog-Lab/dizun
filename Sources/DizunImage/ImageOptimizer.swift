@@ -125,7 +125,7 @@ public enum ImageOptimizer {
         } catch {
             try? FileManager.default.removeItem(at: tempNew)
             try? FileManager.default.removeItem(at: tempOld)
-            throw Failure.io("置き換えに失敗: \(url.lastPathComponent)")
+            throw Failure.io("Could not replace image: \(url.lastPathComponent)")
         }
         return Result(url: url, originalSize: originalSize,
                       optimizedSize: output.count, reencoded: reencoded, skipped: false)

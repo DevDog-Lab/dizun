@@ -42,7 +42,7 @@ final class ArchivePreviewWindowController: NSObject, NSWindowDelegate {
             case .zip, nil:
                 guard let reader = try? ZipReader(url: archiveURL) else { return nil }
                 payload = .zip(reader)
-            case .some(let format):
+            case .some:
                 let listing = try LibarchiveArchive.list(url: archiveURL)
                 payload = .other(format: listing.format, entries: listing.entries)
             }
@@ -56,13 +56,33 @@ final class ArchivePreviewWindowController: NSObject, NSWindowDelegate {
     }
 
     func show() {
+        buildWindow()
+    }
+
+    func rebuildForLanguage() {
+        guard let window, window.isVisible else { return }
+        let frame = window.frame
+        let encodingTag = encodingPopup?.selectedTag() ?? 0
+        let wasKey = window.isKeyWindow
+        window.delegate = nil
+        window.close()
+        warningLabel = NSTextField(wrappingLabelWithString: "")
+        summaryLabel = NSTextField(labelWithString: "")
+        buildWindow(frame: frame, encodingTag: encodingTag, makeKey: wasKey)
+    }
+
+    private func buildWindow(frame: NSRect? = nil, encodingTag: Int = 0, makeKey: Bool = true) {
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 560, height: 420),
                               styleMask: [.titled, .closable, .miniaturizable, .resizable],
                               backing: .buffered, defer: false)
         window.title = archiveURL.lastPathComponent
         window.delegate = self
         window.isReleasedWhenClosed = false
-        window.center()
+        if let frame {
+            window.setFrame(frame, display: false)
+        } else {
+            window.center()
+        }
         window.collectionBehavior = [.moveToActiveSpace]
 
         let header = makeHeader()
@@ -89,9 +109,14 @@ final class ArchivePreviewWindowController: NSObject, NSWindowDelegate {
             footer.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -16),
             footer.bottomAnchor.constraint(equalTo: content.bottomAnchor, constant: -14),
         ])
+        encodingPopup?.selectItem(withTag: encodingTag)
         reload()
-        window.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps: true)
+        if makeKey {
+            window.makeKeyAndOrderFront(nil)
+            NSApp.activate(ignoringOtherApps: true)
+        } else {
+            window.orderFront(nil)
+        }
         self.window = window
     }
 
@@ -141,7 +166,7 @@ final class ArchivePreviewWindowController: NSObject, NSWindowDelegate {
 
         let total = rows.filter { !$0.isDirectory }.reduce(UInt64(0)) { $0 + ($1.size ?? 0) }
         summaryLabel.stringValue = L10n.summary(
-            rows.count, ByteCountFormatter.string(fromByteCount: Int64(total), countStyle: .file))
+            rows.count, L10n.fileSize(Int64(total)))
         warningLabel.stringValue = warnings.joined(separator: "\n")
     }
 
@@ -272,7 +297,7 @@ extension ArchivePreviewWindowController: NSTableViewDataSource {
         let entry = rows[row]
         if tableColumn?.identifier.rawValue == "size" {
             guard let size = entry.size, !entry.isDirectory else { return "" }
-            return ByteCountFormatter.string(fromByteCount: Int64(size), countStyle: .file)
+            return L10n.fileSize(Int64(size))
         }
         return entry.name
     }

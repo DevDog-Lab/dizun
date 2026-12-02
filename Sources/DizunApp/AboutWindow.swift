@@ -9,6 +9,13 @@ final class AboutWindowController {
     private var window: NSWindow?
     static let shared = AboutWindowController()
 
+    func rebuildForLanguage() {
+        let wasVisible = window?.isVisible ?? false
+        window?.close()
+        window = nil
+        if wasVisible { show() }
+    }
+
     func show() {
         if let window {
             window.makeKeyAndOrderFront(nil)

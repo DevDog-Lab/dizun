@@ -98,13 +98,5 @@ enum Settings {
         case none
         case aes256
         case zipCrypto
-
-        var label: String {
-            switch self {
-            case .none: return "暗号化なし"
-            case .aes256: return "AES-256"
-            case .zipCrypto: return "ZipCrypto（旧方式・弱い）"
-            }
-        }
     }
 }

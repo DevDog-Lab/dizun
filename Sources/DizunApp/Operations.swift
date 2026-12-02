@@ -84,7 +84,7 @@ final class WorkCoordinator {
                 }
             }
         }
-        run(panelTitle: L10n.extract,
+        run(panelTitle: { L10n.extract },
             panelLabel: archives.first?.lastPathComponent ?? "") { job in
             var revealed = false
             var failures: [String] = []
@@ -109,7 +109,7 @@ final class WorkCoordinator {
                     extractedNames.append(contentsOf: result.extractedTopItems.map { $0.lastPathComponent })
                 } catch {
                     if archives.count == 1 { throw error }
-                    failures.append("\(archive.lastPathComponent): \(error.localizedDescription)")
+                    failures.append("\(archive.lastPathComponent): \(L10n.errorDetail(error))")
                 }
             }
             if !failures.isEmpty { job.alert(failures.joined(separator: "\n")) }
@@ -138,7 +138,7 @@ final class WorkCoordinator {
             completion?()
             return
         }
-        run(panelTitle: L10n.optimizeTitle,
+        run(panelTitle: { L10n.optimizeTitle },
             panelLabel: targets.first?.lastPathComponent ?? "") { job in
             var totalBefore = 0
             var totalAfter = 0
@@ -162,8 +162,8 @@ final class WorkCoordinator {
                     let percent = 100 * result.savedBytes / max(result.originalSize, 1)
                     lines.append(L10n.optimizeLine(
                         url.lastPathComponent,
-                        ByteCountFormatter.string(fromByteCount: Int64(result.originalSize), countStyle: .file),
-                        ByteCountFormatter.string(fromByteCount: Int64(result.optimizedSize), countStyle: .file),
+                        L10n.fileSize(Int64(result.originalSize)),
+                        L10n.fileSize(Int64(result.optimizedSize)),
                         percent))
                 }
             }
@@ -171,7 +171,7 @@ final class WorkCoordinator {
                 job.info(L10n.nothingShrunk(targets.count))
             }
             let saved = max(totalBefore - totalAfter, 0)
-            let savedText = ByteCountFormatter.string(fromByteCount: Int64(saved), countStyle: .file)
+            let savedText = L10n.fileSize(Int64(saved))
             job.notice(L10n.shrunkNotice(shrunk, targets.count, savedText))
             let shown = lines.prefix(5).joined(separator: "\n")
             let rest = lines.count > 5 ? "\n" + L10n.moreImages(lines.count - 5) : ""
@@ -184,7 +184,7 @@ final class WorkCoordinator {
     /// Extraction for non-ZIP formats (tar family, 7z, RAR, LZH…).
     /// Same guarantees as the ZIP path: budgets, no overwrites, quarantine.
     private func extractNonZip(_ archives: [URL], completion: (() -> Void)? = nil) {
-        run(panelTitle: L10n.extract,
+        run(panelTitle: { L10n.extract },
             panelLabel: archives.first?.lastPathComponent ?? "") { job in
             var failures: [String] = []
             var extractedNames: [String] = []
@@ -196,17 +196,15 @@ final class WorkCoordinator {
                     options.isCancelled = { job.isCancelled }
                     let outcome = try LibarchiveArchive.extract(url: archive, options: options)
                     if !outcome.skippedSpecial.isEmpty {
-                        job.notice("スキップしたリンク等: \(outcome.skippedSpecial.count)件")
+                        job.notice(L10n.skippedSpecial(outcome.skippedSpecial.count))
                     }
                     if !outcome.renamedDuplicates.isEmpty {
                         let pairs = outcome.renamedDuplicates
                             .prefix(3).map { "\($0.original) → \($0.chosen)" }
-                        job.notice("名前の衝突を回避: " + pairs.joined(separator: "、")
-                            + (outcome.renamedDuplicates.count > 3
-                               ? " ほか\(outcome.renamedDuplicates.count - 3)件" : ""))
+                        job.notice(L10n.renamedDuplicates(pairs, total: outcome.renamedDuplicates.count))
                     }
                     if !outcome.quarantineFailures.isEmpty {
-                        job.notice("quarantine未適用: \(outcome.quarantineFailures.count)件")
+                        job.notice(L10n.quarantineFailures(outcome.quarantineFailures.count))
                     }
                     let listing = try LibarchiveArchive.list(url: archive)
                     let top = Set(listing.entries.compactMap { entry -> String? in
@@ -257,22 +255,21 @@ final class WorkCoordinator {
         // Non-ZIP formats go through the vendored libarchive writer; the
         // password prompt below is a ZIP-only concern.
         if format != .zip {
-            run(panelTitle: L10n.compressTitle,
+            run(panelTitle: { L10n.compressTitle },
                 panelLabel: files.first?.lastPathComponent ?? "") { job in
                 let destination = try Self.archiveDestination(for: files, format: format)
                 job.update(destination.lastPathComponent)
                 let outcome = try LibarchiveWriter.pack(files, to: destination, format: format)
                 var note = ""
                 if !outcome.skippedSpecial.isEmpty {
-                    note = "スキップしたリンク等: \(outcome.skippedSpecial.count)件"
+                    note = L10n.skippedSpecial(outcome.skippedSpecial.count)
                 }
                 job.notice(note)
                 job.reveal([destination])
                 self.reportResult?(L10n.archiveDone(
                     destination.lastPathComponent,
                     files: outcome.entryCount,
-                    size: ByteCountFormatter.string(fromByteCount: Int64(outcome.totalBytes),
-                                                    countStyle: .file)) + (note.isEmpty ? "" : "\n" + note))
+                    size: L10n.fileSize(Int64(outcome.totalBytes))) + (note.isEmpty ? "" : "\n" + note))
             } completion: {
                 completion?()
             }
@@ -307,7 +304,7 @@ final class WorkCoordinator {
                 encryption = .zipCrypto(password: password)
             }
         }
-        run(panelTitle: L10n.compressTitle,
+        run(panelTitle: { L10n.compressTitle },
             panelLabel: files.first?.lastPathComponent ?? "") { job in
             let destination = try Self.archiveDestination(for: files)
             job.update(destination.lastPathComponent)
@@ -330,7 +327,7 @@ final class WorkCoordinator {
     /// overwrite whatever appears between this check and the create.
     static func archiveDestination(for files: [URL], format: ArchiveFormat = .zip) throws -> URL {
         guard let first = files.first else {
-            throw DizunError.ioFailure("対象がありません")
+            throw DizunError.ioFailure(L10n.noInput)
         }
         let folder = first.deletingLastPathComponent()
         let stem = Settings.archiveBaseName
@@ -351,34 +348,34 @@ final class WorkCoordinator {
     private static func notice(for result: Unpacker.Result) -> String {
         var parts: [String] = []
         if !result.skippedJunk.isEmpty {
-            parts.append("除外したmacOSファイル: \(result.skippedJunk.count)件")
+            parts.append(L10n.skippedJunk(result.skippedJunk.count))
         }
         if !result.skippedSymlinks.isEmpty {
-            parts.append("スキップしたリンク: \(result.skippedSymlinks.count)件")
+            parts.append(L10n.skippedLinks(result.skippedSymlinks.count))
         }
         if !result.skippedUnsafe.isEmpty {
-            parts.append("安全のため除外: \(result.skippedUnsafe.count)件")
+            parts.append(L10n.skippedUnsafe(result.skippedUnsafe.count))
         }
         if !result.renamedDuplicates.isEmpty {
-            parts.append("名前の衝突を回避: \(result.renamedDuplicates.count)件")
+            parts.append(L10n.renamedDuplicates(result.renamedDuplicates.count))
         }
-        return parts.joined(separator: "・")
+        return parts.joined(separator: L10n.noticeSeparator)
     }
 
     private static func notice(for result: Packer.Result) -> String {
         var parts: [String] = []
         if !result.skippedSymlinks.isEmpty {
-            parts.append("スキップしたリンク: \(result.skippedSymlinks.count)件")
+            parts.append(L10n.skippedLinks(result.skippedSymlinks.count))
         }
         if !result.excludedJunk.isEmpty {
-            parts.append("除外したmacOSファイル: \(result.excludedJunk.count)件")
+            parts.append(L10n.skippedJunk(result.excludedJunk.count))
         }
-        return parts.joined(separator: "・")
+        return parts.joined(separator: L10n.noticeSeparator)
     }
 
     // MARK: - Job plumbing
 
-    private func run(panelTitle: String, panelLabel: String,
+    private func run(panelTitle: @escaping () -> String, panelLabel: String,
                      work: @escaping (Job) throws -> Void,
                      completion: @escaping () -> Void) {
         guard !busy else {
@@ -399,7 +396,7 @@ final class WorkCoordinator {
             } catch let error as DizunError where error == .cancelled {
                 // Quiet finish — the panel already said "cancelled".
             } catch {
-                job.alert("失敗しました:\n\(error.localizedDescription)")
+                job.alert(L10n.failure(error))
             }
             DispatchQueue.main.async {
                 WorkPanel.shared.end()

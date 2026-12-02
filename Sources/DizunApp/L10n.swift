@@ -1,4 +1,5 @@
 import DizunArchive
+import DizunCore
 import Foundation
 
 /// In-app language selection. macOS resolves localization per-app at launch
@@ -10,12 +11,12 @@ enum AppLanguage: String, CaseIterable {
     case ja
     case en
 
-    /// What the selector row shows (each name in its own language).
+    /// Language names as shown in the current interface language.
     var displayName: String {
         switch self {
         case .system: return L10n.systemSetting
-        case .ja: return "日本語"
-        case .en: return "English"
+        case .ja: return L10n.lang.isEN ? "Japanese" : "日本語"
+        case .en: return L10n.lang.isEN ? "English" : "英語"
         }
     }
 
@@ -24,7 +25,7 @@ enum AppLanguage: String, CaseIterable {
         switch raw {
         case "ja", "en": return AppLanguage(rawValue: raw)!
         default:
-            let preferred = Bundle.main.preferredLocalizations.first ?? "ja"
+            let preferred = Bundle.preferredLocalizations(from: ["ja", "en"]).first ?? "ja"
             return preferred == "en" ? .en : .ja
         }
     }
@@ -35,11 +36,17 @@ enum AppLanguage: String, CaseIterable {
 // MARK: - Strings
 
 enum L10n {
-    static var lang: AppLanguage = .system
+    private static let languageLock = NSLock()
+    private static var currentLanguage: AppLanguage = .ja
+
+    static var lang: AppLanguage {
+        languageLock.withLock { currentLanguage }
+    }
 
     /// Call once at launch (and after a settings change) before building UI.
     static func refresh() {
-        lang = AppLanguage.resolve(Settings.languageRaw)
+        let language = AppLanguage.resolve(Settings.languageRaw)
+        languageLock.withLock { currentLanguage = language }
     }
 
     // Shared
@@ -193,6 +200,50 @@ enum L10n {
     static func nothingShrunk(_ count: Int) -> String {
         lang.isEN ? "Nothing to shrink (\(count) items). They may already be optimized, or smaller than the target size."
                   : "縮小できませんでした（\(count)枚）。すでに最適化されているか、目標サイズに対して画像が小さい可能性があります。"
+    }
+
+    static var noticeSeparator: String { lang.isEN ? " · " : "・" }
+    static var noInput: String { lang.isEN ? "No input files." : "対象がありません" }
+
+    static func skippedSpecial(_ count: Int) -> String {
+        lang.isEN ? "Links and special items skipped: \(count)" : "スキップしたリンク等: \(count)件"
+    }
+    static func skippedLinks(_ count: Int) -> String {
+        lang.isEN ? "Links skipped: \(count)" : "スキップしたリンク: \(count)件"
+    }
+    static func skippedJunk(_ count: Int) -> String {
+        lang.isEN ? "macOS metadata files excluded: \(count)" : "除外したmacOSファイル: \(count)件"
+    }
+    static func skippedUnsafe(_ count: Int) -> String {
+        lang.isEN ? "Unsafe items excluded: \(count)" : "安全のため除外: \(count)件"
+    }
+    static func renamedDuplicates(_ count: Int) -> String {
+        lang.isEN ? "\(renameNotice)\(count)" : "\(renameNotice)\(count)件"
+    }
+    private static var renameNotice: String { lang.isEN ? "Name collisions avoided: " : "名前の衝突を回避: " }
+    static func renamedDuplicates(_ names: [String], total: Int) -> String {
+        let more = total - names.count
+        let suffix = more > 0 ? (lang.isEN ? " and \(more) more" : " ほか\(more)件") : ""
+        return renameNotice + names.joined(separator: lang.isEN ? ", " : "、") + suffix
+    }
+    static func quarantineFailures(_ count: Int) -> String {
+        lang.isEN ? "Quarantine could not be applied: \(count)" : "quarantine未適用: \(count)件"
+    }
+    static func failure(_ error: Error) -> String {
+        lang.isEN ? "Operation failed:\n\(errorDetail(error))" : "失敗しました:\n\(errorDetail(error))"
+    }
+    static func errorDetail(_ error: Error) -> String {
+        if !lang.isEN || error is DizunError {
+            return error.localizedDescription
+        }
+        // Framework error descriptions follow the macOS locale. Keep the error
+        // identifiable even when the in-app language differs from that locale.
+        let nsError = error as NSError
+        return "Error \(nsError.code) (\(nsError.domain))"
+    }
+    static func fileSize(_ bytes: Int64) -> String {
+        let locale = Locale(identifier: lang.isEN ? "en" : "ja")
+        return bytes.formatted(.byteCount(style: .file).locale(locale))
     }
 
     // Preview

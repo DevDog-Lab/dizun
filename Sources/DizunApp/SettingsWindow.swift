@@ -21,16 +21,16 @@ final class SettingsWindowController: NSObject, NSTextFieldDelegate {
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 380, height: 240),
                               styleMask: [.titled, .closable],
                               backing: .buffered, defer: false)
-        window.title = "設定"
+        window.title = L10n.settings
         window.isReleasedWhenClosed = false
 
         window.collectionBehavior = [.moveToActiveSpace]
         let heading = DizunRows.sectionTitle(L10n.imageDefaults)
         let languageLabel = L10n.language
         let language = DizunRows.segmented(
-            [L10n.systemSetting, "日本語", "English"],
+            AppLanguage.allCases.map(\.displayName),
             target: self, action: #selector(languageChanged(_:)),
-            selected: ["system", "ja", "en"].firstIndex(of: Settings.languageRaw) ?? 0)
+            selected: AppLanguage.allCases.firstIndex(of: AppLanguage(rawValue: Settings.languageRaw) ?? .system) ?? 0)
 
         let edge = Self.digitsField()
         edge.delegate = self
@@ -41,7 +41,7 @@ final class SettingsWindowController: NSObject, NSTextFieldDelegate {
         target.stringValue = Settings.optimizeTargetKB.map(String.init) ?? ""
         targetField = target
 
-        let backup = NSButton(checkboxWithTitle: "ゴミ箱へ残す",
+        let backup = NSButton(checkboxWithTitle: L10n.keepInTrash,
                               target: self, action: #selector(backupChanged(_:)))
         backup.state = Settings.optimizeBackupToTrash ? .on : .off
         backup.font = .systemFont(ofSize: 12)
@@ -51,11 +51,11 @@ final class SettingsWindowController: NSObject, NSTextFieldDelegate {
         let stack = DizunRows.group([
             heading,
             DizunRows.row(label: languageLabel, controls: [language]),
-            DizunRows.row(label: "長辺上限", controls: [edge, DizunRows.label("px")],
-                          hint: "空欄でリサイズなし"),
-            DizunRows.row(label: "目標サイズ", controls: [target, DizunRows.label("KB以下")],
-                          hint: "空欄で指定なし"),
-            DizunRows.row(label: "元画像", controls: [backup]),
+            DizunRows.row(label: L10n.longEdgeLimit, controls: [edge, DizunRows.label("px")],
+                          hint: L10n.blankNoResize),
+            DizunRows.row(label: L10n.targetSize, controls: [target, DizunRows.label(L10n.kbOrLess)],
+                          hint: L10n.blankNone),
+            DizunRows.row(label: L10n.originals, controls: [backup]),
         ], spacing: 14)
         stack.translatesAutoresizingMaskIntoConstraints = false
 
@@ -67,7 +67,7 @@ final class SettingsWindowController: NSObject, NSTextFieldDelegate {
             stack.topAnchor.constraint(equalTo: content.topAnchor, constant: 20),
             stack.bottomAnchor.constraint(equalTo: content.bottomAnchor, constant: -20),
         ])
-        window.setContentSize(NSSize(width: 380, height: stack.fittingSize.height + 40))
+        window.setContentSize(NSSize(width: max(380, stack.fittingSize.width + 40), height: stack.fittingSize.height + 40))
         window.center()
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
@@ -75,7 +75,7 @@ final class SettingsWindowController: NSObject, NSTextFieldDelegate {
     }
 
     @objc private func languageChanged(_ sender: NSSegmentedControl) {
-        Settings.languageRaw = ["system", "ja", "en"][sender.selectedSegment]
+        Settings.languageRaw = AppLanguage.allCases[sender.selectedSegment].rawValue
         L10n.refresh()
         NotificationCenter.default.post(name: .init("dizunLanguageChanged"), object: nil)
     }
@@ -128,7 +128,7 @@ final class SettingsWindowController: NSObject, NSTextFieldDelegate {
         field.isSelectable = true
         field.font = .systemFont(ofSize: 12)
         field.placeholderAttributedString = NSAttributedString(
-            string: "なし",
+            string: L10n.none,
             attributes: [.font: NSFont.systemFont(ofSize: 11),
                          .foregroundColor: NSColor.systemGray])
         field.usesSingleLineMode = true
