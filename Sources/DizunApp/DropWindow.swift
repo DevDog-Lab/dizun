@@ -246,7 +246,8 @@ final class DropletWindowController: NSObject, NSWindowDelegate, NSTextFieldDele
         }
         encodingControl = encoding
         cryptoControl = crypto
-        let name = NSTextField(frame: NSRect(x: 0, y: 0, width: 180, height: 24))
+        let nameFieldWidth: CGFloat = 270
+        let name = NSTextField(frame: NSRect(x: 0, y: 0, width: nameFieldWidth, height: 24))
         // Swap the centered cell in FIRST, then configure everything.
         // NSTextField forwards isEditable/isBordered/font/placeholder to
         // its cell, so a later swap drops every earlier setting (the bare
@@ -256,8 +257,7 @@ final class DropletWindowController: NSObject, NSWindowDelegate, NSTextFieldDele
         name.isEditable = true
         name.isSelectable = true
         name.font = .systemFont(ofSize: 12)
-        // The complete Japanese hint is ~170pt at 10pt, fitting the 174pt
-        // text area of the required 180pt field. Entered text stays 12pt.
+        // Keep the filename example visually distinct from entered text.
         name.placeholderAttributedString = NSAttributedString(
             string: L10n.archiveNameHint,
             attributes: [.font: NSFont.systemFont(ofSize: 10),
@@ -275,7 +275,7 @@ final class DropletWindowController: NSObject, NSWindowDelegate, NSTextFieldDele
         name.heightAnchor.constraint(equalToConstant: 26).isActive = true
         // An editable field's intrinsic size ignores its frame under Auto
         // Layout — pin the width explicitly (same as the digits fields).
-        name.widthAnchor.constraint(equalToConstant: 180).isActive = true
+        name.widthAnchor.constraint(equalToConstant: nameFieldWidth).isActive = true
         name.setContentHuggingPriority(.required, for: .horizontal)
 
         name.delegate = self
