@@ -23,8 +23,8 @@ final class DropletWindowController: NSObject, NSWindowDelegate, NSTextFieldDele
     private var formatHintLabel: NSTextField?
     private var contentStack: NSStackView?
     private var resultLabel = NSTextField(wrappingLabelWithString: "")
-    private var dropCaption = NSTextField(labelWithString: L10n.dropHere)
-    private var dropHint = NSTextField(labelWithString: L10n.dropHint)
+    private var dropCaption = NSTextField(labelWithString: "")
+    private var dropHint = NSTextField(labelWithString: "")
 
     init(coordinator: WorkCoordinator) {
         self.coordinator = coordinator
@@ -69,8 +69,10 @@ final class DropletWindowController: NSObject, NSWindowDelegate, NSTextFieldDele
             self?.clearResult()
             self?.coordinator.performAutomatic(urls: urls, format: self?.sessionFormat ?? .zip) {}
         }
+        dropCaption = NSTextField(labelWithString: L10n.dropHere)
         dropCaption.font = .systemFont(ofSize: 13)
         dropCaption.textColor = .white
+        dropHint = NSTextField(labelWithString: L10n.dropHint)
         dropHint.font = .systemFont(ofSize: 11)
         dropHint.textColor = NSColor.white.withAlphaComponent(0.75)
         resultLabel = NSTextField(wrappingLabelWithString: "")
